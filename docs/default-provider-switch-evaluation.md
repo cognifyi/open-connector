@@ -122,15 +122,15 @@ A switch proposal after M6 must demonstrate each gate below with evidence
 
 ## 4. Blast radius (if the switch went wrong)
 
-| Area | Exposure |
-| --- | --- |
-| Hub default routing | Every new connection/action that relies on the default provider follows the new path; a bad default affects all tenants, not one. |
-| Grants and tokens | TTL/run-binding misbehavior widens or narrows access: over-permissive grants leak cross-tenant data; over-strict grants break agents with `401`/`403` storms. Precedence is auth (401) > throttle (429) > authz (403); misordering confuses Hub retry logic. |
-| Connection visibility | ACL/share misconfiguration either leaks connections across tenants or hides legitimately shared ones; `allowedConnections` deny-gate regressions fail open. |
-| Audit and reconciliation | Missing `run_id`/`trace_id`/`action`/`status` fields or token leakage into exports breaks Hub reconciliation and creates a credential-spill incident. |
-| Catalog and providers | Gaps in action coverage or credential flows surface as per-app outages (OAuth, scopes, pagination, error mapping) concentrated on the apps the default path serves. |
-| Rate limiting | Wrong buckets (global instead of per-tenant, or vice versa) cause either noisy-neighbor outages or ineffective abuse protection with `429` spikes. |
-| Operations | Because deployment lives in `cog-deploy`, a bad switch requires a cross-repo coordinated rollback (Hub config + provider revision); in-repo-only fixes cannot complete it. |
+| Area                     | Exposure                                                                                                                                                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hub default routing      | Every new connection/action that relies on the default provider follows the new path; a bad default affects all tenants, not one.                                                                                                                            |
+| Grants and tokens        | TTL/run-binding misbehavior widens or narrows access: over-permissive grants leak cross-tenant data; over-strict grants break agents with `401`/`403` storms. Precedence is auth (401) > throttle (429) > authz (403); misordering confuses Hub retry logic. |
+| Connection visibility    | ACL/share misconfiguration either leaks connections across tenants or hides legitimately shared ones; `allowedConnections` deny-gate regressions fail open.                                                                                                  |
+| Audit and reconciliation | Missing `run_id`/`trace_id`/`action`/`status` fields or token leakage into exports breaks Hub reconciliation and creates a credential-spill incident.                                                                                                        |
+| Catalog and providers    | Gaps in action coverage or credential flows surface as per-app outages (OAuth, scopes, pagination, error mapping) concentrated on the apps the default path serves.                                                                                          |
+| Rate limiting            | Wrong buckets (global instead of per-tenant, or vice versa) cause either noisy-neighbor outages or ineffective abuse protection with `429` spikes.                                                                                                           |
+| Operations               | Because deployment lives in `cog-deploy`, a bad switch requires a cross-repo coordinated rollback (Hub config + provider revision); in-repo-only fixes cannot complete it.                                                                                   |
 
 The blast radius is Hub-wide by definition — that is why the default stays
 with `ComposioProvider` through M6 and why the rollback below is a Hub config

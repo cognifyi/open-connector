@@ -56,22 +56,22 @@ generic pieces upstream one PR at a time.
 
 `fork/PATCHES.md` is authoritative; this table is the M6-09 index into it.
 
-| Fork area | Upstreamability | Notes |
-| --- | --- | --- |
-| Runtime token envelope (`expires_at`/`run_id`/`audience_json`, `resolveToken` expiry rejection) | Upstreamable | Generic TTL/run binding; propose without tenant columns. |
-| Expiration sweep (`deleteExpired`), disconnect cascade (`onDisconnected` revoke/prune) | Upstreamable | Generic lifecycle; keep tenant predicates fork-side. |
-| `REQUIRE_EXPLICIT_POLICY` default-deny flag | Upstreamable | Flag-only; upstream decides its default. |
-| Per-(tenant,token) 429 limiter on `/v1`+`/mcp` | Upstreamable in generic form | Upstream PR carries the limiter; per-tenant buckets stay fork-side until upstream has tenancy. |
-| Encryption fail-fast default | Upstreamable as a default change | Fork keeps the strict default; upstream PR must argue the migration path. |
-| Runs audit columns + NDJSON export (`run_id`/`trace_id`/`grant_id`/`connection_id`) | Upstreamable | Export shape is Hub-consumable snake_case with no tokens; tenant join keys stay fork-side. |
-| `oc:*` scope-to-policy compile | Partially upstreamable | Syntax mapping is fork contract (C16/Hub); generic compile plumbing can go upstream. |
-| `tenant_id`/`subject`/`status`/`visibility` columns + tenant-scoped PKs (migrations 0023/0024) | Fork-only | Upstream is single-tenant. |
-| `src/tenant/` grammar, `tenant-scope.ts`, scoped stores, `forTenant`/`forInstance` views | Fork-only | Explicit-scope model has no upstream counterpart. |
-| Request boundary (`readTenantId`/`readSubject`, `services.forTenant`, per-request `ScopedServices`) | Fork-only | Depends on tenant columns. |
-| Tenant isolation suites (`tenant-isolation.test.ts`, `tenant-scope.cases.ts`) | Fork-only | Covers fork-only behavior. |
-| C16 grant-to-`TokenPolicy` compile + parity matrix (`src/grant/`, `hub-grant-matrix.json`) | Fork-side contract | Upstream PR only if/when upstream adopts the Hub grant shape. |
-| Verified-JWT to tenant-bound grant (`runtime-jwt.ts` org-claim binding) | Fork-only | Tenant binding has no upstream consumer. |
-| `fork/` directory, `publish-ghcr.yml` (amd64 image to `ghcr.io/cognifyi/open-connector`) | Fork-only infra | Publishing infra, never proposed upstream. |
+| Fork area                                                                                           | Upstreamability                  | Notes                                                                                          |
+| --------------------------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Runtime token envelope (`expires_at`/`run_id`/`audience_json`, `resolveToken` expiry rejection)     | Upstreamable                     | Generic TTL/run binding; propose without tenant columns.                                       |
+| Expiration sweep (`deleteExpired`), disconnect cascade (`onDisconnected` revoke/prune)              | Upstreamable                     | Generic lifecycle; keep tenant predicates fork-side.                                           |
+| `REQUIRE_EXPLICIT_POLICY` default-deny flag                                                         | Upstreamable                     | Flag-only; upstream decides its default.                                                       |
+| Per-(tenant,token) 429 limiter on `/v1`+`/mcp`                                                      | Upstreamable in generic form     | Upstream PR carries the limiter; per-tenant buckets stay fork-side until upstream has tenancy. |
+| Encryption fail-fast default                                                                        | Upstreamable as a default change | Fork keeps the strict default; upstream PR must argue the migration path.                      |
+| Runs audit columns + NDJSON export (`run_id`/`trace_id`/`grant_id`/`connection_id`)                 | Upstreamable                     | Export shape is Hub-consumable snake_case with no tokens; tenant join keys stay fork-side.     |
+| `oc:*` scope-to-policy compile                                                                      | Partially upstreamable           | Syntax mapping is fork contract (C16/Hub); generic compile plumbing can go upstream.           |
+| `tenant_id`/`subject`/`status`/`visibility` columns + tenant-scoped PKs (migrations 0023/0024)      | Fork-only                        | Upstream is single-tenant.                                                                     |
+| `src/tenant/` grammar, `tenant-scope.ts`, scoped stores, `forTenant`/`forInstance` views            | Fork-only                        | Explicit-scope model has no upstream counterpart.                                              |
+| Request boundary (`readTenantId`/`readSubject`, `services.forTenant`, per-request `ScopedServices`) | Fork-only                        | Depends on tenant columns.                                                                     |
+| Tenant isolation suites (`tenant-isolation.test.ts`, `tenant-scope.cases.ts`)                       | Fork-only                        | Covers fork-only behavior.                                                                     |
+| C16 grant-to-`TokenPolicy` compile + parity matrix (`src/grant/`, `hub-grant-matrix.json`)          | Fork-side contract               | Upstream PR only if/when upstream adopts the Hub grant shape.                                  |
+| Verified-JWT to tenant-bound grant (`runtime-jwt.ts` org-claim binding)                             | Fork-only                        | Tenant binding has no upstream consumer.                                                       |
+| `fork/` directory, `publish-ghcr.yml` (amd64 image to `ghcr.io/cognifyi/open-connector`)            | Fork-only infra                  | Publishing infra, never proposed upstream.                                                     |
 
 When a row is upstreamed, update `fork/PATCHES.md` (status `upstreamed` plus
 the upstream PR link) and drop the corresponding fork diff at the next
