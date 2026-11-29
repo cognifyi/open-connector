@@ -27,7 +27,14 @@ function tokenAllows(caller: AclCaller, connectionId: string): boolean {
   return caller.allowedConnections.includes("*") || caller.allowedConnections.includes(connectionId);
 }
 
-function grantMatches(grant: ConnectionShareGrant, caller: AclCaller, action: ConnectionAccessAction): boolean {
+function grantMatches(
+  grant: ConnectionShareGrant,
+  connection: AclConnection,
+  caller: AclCaller,
+  action: ConnectionAccessAction,
+): boolean {
+  if (grant.connectionId !== connection.id) return false;
+  if (grant.ownerTenantId !== connection.tenantId) return false;
   if (grant.granteeTenantId !== caller.tenantId) return false;
   if (grant.granteeSubject !== undefined && grant.granteeSubject !== caller.subject) return false;
   if (action === "use") return grant.permission === "use";
@@ -45,7 +52,7 @@ export function canAccessConnection(
 ): boolean {
   if (caller.tenantId === connection.tenantId) return tokenAllows(caller, connection.id);
   if (!tokenAllows(caller, connection.id)) return false;
-  return shares.some((grant) => grantMatches(grant, caller, action));
+  return shares.some((grant) => grantMatches(grant, connection, caller, action));
 }
 
 /** Whether `caller` may read connection metadata. */
