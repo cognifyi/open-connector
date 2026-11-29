@@ -1,5 +1,6 @@
 import type { RuntimeGrant } from "../storage/runtime-token-service.ts";
 
+import { createHash } from "node:crypto";
 import { DEFAULT_TENANT_ID, requireTenantId } from "../../tenant/tenant-id.ts";
 
 export interface RuntimeJwtConfig {
@@ -107,7 +108,6 @@ function readTenantClaim(payload: Record<string, unknown>, requireOrgClaim: bool
 function jwtTokenId(sub: unknown): string {
   const raw = typeof sub === "string" && sub ? sub : "anonymous";
   if (/^[a-zA-Z0-9][a-zA-Z0-9._@-]{0,122}$/.test(raw)) return `jwt-${raw}`;
-  const encoded = Buffer.from(raw, "utf8").toString("base64url");
-  if (encoded.length <= 122) return `jwt-${encoded}`;
-  return `jwt-${encoded.slice(0, 122)}`;
+  const digest = createHash("sha256").update(raw).digest("base64url");
+  return `jwt-${digest.slice(0, 43)}`;
 }

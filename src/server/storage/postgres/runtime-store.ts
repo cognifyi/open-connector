@@ -262,11 +262,12 @@ export class PostgresRuntimeDatabase implements RuntimeDatabase {
           await nextSecretCodec.encode(await this.secretCodec.decode(readString(row, "value"))),
           readString(row, "id"),
         ]);
-      const sourceRows = await client.query<RuntimeRow>("select id, value from trigger_source_applications");
+      const sourceRows = await client.query<RuntimeRow>("select tenant_id, id, value from trigger_source_applications");
       for (const row of sourceRows.rows)
-        await client.query("update trigger_source_applications set value = $1 where id = $2", [
+        await client.query("update trigger_source_applications set value = $1 where id = $2 and tenant_id = $3", [
           await nextSecretCodec.encode(await this.secretCodec.decode(readString(row, "value"))),
           readString(row, "id"),
+          readString(row, "tenant_id"),
         ]);
       const connectionRows = await client.query<RuntimeRow>(
         "select tenant_id, service, connection_name, value from connections",
